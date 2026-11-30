@@ -15,7 +15,7 @@ source:
     - patches/external-llvm-22-compatibility.patch
 
 build:
-  number: 2
+  number: 3
   skip: not linux
 
 requirements:
@@ -34,7 +34,14 @@ requirements:
     - zstd
     - rocm-device-libs ${{ version }}.*
     - rocm-cmake ${{ version }}.*
+    # rocm-core is a host dependency by convention, see
+    # https://github.com/conda-forge/rocm-core-feedstock/issues/21
     - rocm-core ${{ version }}.*
+  run_exports:
+    # libamd_comgr.so carries a major SONAME, but ROCm promises no ABI
+    # across minor releases; export at the minor level like the other
+    # ROCm libraries.
+    - ${{ pin_subpackage(name, upper_bound='x.x') }}
 
 tests:
   - script:
